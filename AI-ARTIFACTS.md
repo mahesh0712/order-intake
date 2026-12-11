@@ -12,6 +12,7 @@
    - Invalid/unknown-store input: record a processing error rather than invent a rejection code.
 4. **Approval and start:** The plan was presented and approved in plan mode; implementation did not begin at that point. The user later explicitly said, “let execute the plan now,” which initiated implementation.
 5. **Follow-up artifact correction:** The user noted, “how we interacted that details you have not added. please update into AI artifacts.” This interaction history was added in response.
+6. **Run-URL correction:** The user reported that their run opens `https://localhost:44331/swagger/index.html` and asked for the README steps to be checked. The README had only documented the HTTP port `5046`; it now distinguishes the Visual Studio/IIS Express URL from the terminal Kestrel `https` (`7100`) and `http` (`5046`) profiles.
 
 ## AI contribution
 
@@ -29,6 +30,7 @@
 - An early test expected `CARRIER_UNAVAILABLE` without configuring a carrier blackout/unassignment. The test data was corrected.
 - A single global processing gate was refined to striped locks by order/capacity key, allowing independent store/date work to proceed concurrently; SQLite retains a database-wide write gate because it only permits one writer.
 - The first PowerShell Swagger probe used `Invoke-WebRequest`, which attempted an interactive prompt in the non-interactive session. `curl.exe` was used for the HTTP status check instead.
+- The original README gave only `http://localhost:5046/swagger`, which did not match the user's Visual Studio/IIS Express launch. The README now uses their observed HTTPS URL and explains which URL belongs to each launch profile.
 - Dependency audit found vulnerable transitive versions of `SQLitePCLRaw.lib.e_sqlite3` and `System.Security.Cryptography.Pkcs`; versions were updated to 2.1.14 and 10.0.15. The final vulnerability query reported no vulnerable packages.
 - **Verification performed:** `dotnet format .\HTC.RestAPIs.sln --no-restore --verify-no-changes --verbosity quiet`; `dotnet test .\HTC.RestAPIs.sln --no-restore` (11 passed); `dotnet list .\HTC.RestAPIs.sln package --vulnerable --include-transitive` (no vulnerable packages); live Development smoke test (Swagger HTTP 200, correct capacity/local/UTC values, 13 decision events, and no error log). The implementation/test commit was `f5936ca`; the initial documentation/artifact commit was `29e05ec`.
 

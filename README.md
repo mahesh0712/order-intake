@@ -9,19 +9,28 @@ From `C:\Mahesh Data\HTC\order-intake`:
 ```powershell
 dotnet restore .\HTC.RestAPIs.sln
 dotnet test .\HTC.RestAPIs.sln
-dotnet run --project .\HTC.OrderIntakeAPI
 ```
 
-In Development, Swagger is available at `http://localhost:5046/swagger`. The fixture consumer processes `HTC.OrderIntakeAPI\data\order-messages.json` once at startup, in arrival order. Re-running it is safe: processed message IDs are idempotent and prior decisions are not counted again.
+**Visual Studio:** run the **IIS Express** profile. Its configured HTTPS port is `44331`; open `https://localhost:44331/swagger/index.html`. This is the URL observed when running the project in Visual Studio.
+
+**Command line:** use the HTTPS Kestrel launch profile:
+
+```powershell
+dotnet run --launch-profile https --project .\HTC.OrderIntakeAPI
+```
+
+That profile uses `https://localhost:7100`; Swagger is at `https://localhost:7100/swagger/index.html`. The separate `http` profile uses `http://localhost:5046/swagger/index.html`. These ports are defined in `HTC.OrderIntakeAPI\Properties\launchSettings.json`; use the port for the profile you launched. If the local HTTPS development certificate is untrusted, run `dotnet dev-certs https --trust`.
+
+The fixture consumer processes `HTC.OrderIntakeAPI\data\order-messages.json` once at startup, in arrival order. The SQLite database persists across runs, so rerunning the fixture is safe: processed message IDs are idempotent and prior decisions are not counted again.
 
 Capacity read endpoint:
 
 ```text
 GET /stores/{storeId}/capacity/{date}
-GET http://localhost:5046/stores/101/capacity/2026-11-23
+GET https://localhost:44331/stores/101/capacity/2026-11-23
 ```
 
-The response contains the resolved capacity/source, committed and remaining load, and assigned carriers' cutoff and staging deadlines in local time and UTC.
+The sample URL uses the Visual Studio/IIS Express profile; with the CLI `https` profile, replace the host with `https://localhost:7100`. The response contains the resolved capacity/source, committed and remaining load, and assigned carriers' cutoff and staging deadlines in local time and UTC.
 
 SQLite is the default local store. To select Azure SQL, configure `Persistence:Provider=AzureSql` and provide `ConnectionStrings:AzureSql` through a secure environment/secret store (for example `Persistence__Provider` and `ConnectionStrings__AzureSql`). `Persistence:SqlitePath` selects the local database file. The capacity schedule and OMS fixture are JSON-backed for this assessment. The demo creates its schema with EF Core `EnsureCreated`; production deployment should use reviewed migrations.
 
