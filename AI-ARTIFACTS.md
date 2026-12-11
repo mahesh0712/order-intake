@@ -35,3 +35,12 @@
 ## Remaining verification boundary
 
 The Azure SQL provider is configurable but was not connected to a live Azure database because no connection details were supplied. Application Insights is not wired yet; the error-log interface is the replacement point. Partial acceptance remains disabled and is documented as an open product-owner question.
+
+## Token usage
+
+Recorded from this session's local usage telemetry (`assistant_usage_events`), scoped by conversation turn:
+
+- **Implementation turn** — the turn beginning with “let execute the plan now”: 77 model API calls, 8,497,216 input tokens and 85,035 output tokens, for **8,582,251 total input-plus-output tokens**.
+- The implementation turn's input includes 8,359,524 cached-read tokens and 137,461 cache-write tokens; token details report 231 uncached input tokens. Cache counts are components of input, not additional tokens to add again. The 48,603 reasoning tokens are included in output.
+- **Separate post-implementation artifact follow-up** — 8 API calls, 1,455,186 input and 6,397 output tokens (1,461,583 total); not included in the implementation-turn total.
+- Planning turns and this token-reporting request are excluded. These figures are session-wide model processing counts, including repeated context, not a count of only the user's typed prompt or a billing estimate.
